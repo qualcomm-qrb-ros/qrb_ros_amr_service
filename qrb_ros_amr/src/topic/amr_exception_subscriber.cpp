@@ -25,6 +25,8 @@ void ExceptionSubscriber::init_subscription()
       "robot_base_error", 10, std::bind(&ExceptionSubscriber::subscriber_callback, this, _1));
 }
 
+// TODO:Agile Rang mini3 base does not support exception information
+// reporting, so we just keep it here for future use.
 void ExceptionSubscriber::subscriber_callback(
     const qrb_ros_robot_base_msgs::msg::Error::SharedPtr msg)
 {

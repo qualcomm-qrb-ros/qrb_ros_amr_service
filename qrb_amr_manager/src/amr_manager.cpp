@@ -43,6 +43,7 @@ void AMRManager::register_sub_cmd_callback(sub_cmd_func_t cb)
   state_machine_->register_sub_cmd_callback(cb);
 }
 
+// TODO: reserve, agilx base does not support charging
 void AMRManager::register_start_charging_callback(start_charging_func_t cb)
 {
   state_machine_->register_start_charging_callback(cb);

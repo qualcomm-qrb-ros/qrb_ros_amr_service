@@ -9,6 +9,9 @@
 #include "common.hpp"
 #include "message_queue.hpp"
 
+#include <atomic>
+#include <thread>
+
 using namespace std;
 
 #define ANGULAR_VELOCITY 0.19  // the min angular velocity for arm
@@ -32,6 +35,10 @@ private:
   int current_state_;
   bool running_;
   bool low_power_;
+
+  // Rotation must be re-published continuously (Agilex Ranger Mini 3 needs a cmd_vel stream)
+  std::atomic<bool> rotating_{ false };
+  std::shared_ptr<std::thread> rotation_thread_;
 
   MessageQueue queue_;
   std::shared_ptr<std::thread> thread_handle_msg_;

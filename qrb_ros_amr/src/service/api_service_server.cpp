@@ -47,7 +47,6 @@ void APIServiceServer::handle_api(const std::shared_ptr<rmw_request_id_t> reques
   switch (api) {
     case API::INIT_AMR:
       amr_manager_->init_amr();
-      tansporter_->init_battery_status();
       break;
     case API::RELEASE_AMR:
       amr_manager_->release_amr();
