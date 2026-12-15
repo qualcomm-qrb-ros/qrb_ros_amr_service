@@ -25,6 +25,8 @@ AMRStatusTransporter::AMRStatusTransporter(std::shared_ptr<AMRManager> & amr_man
 
 AMRStatusTransporter::~AMRStatusTransporter() {}
 
+// TODO:Agile Rang mini3 base does not support auto charging,
+// so we just keep it here for future use.
 void AMRStatusTransporter::init_publisher()
 {
   pub_ = create_publisher<qrb_ros_amr_msgs::msg::AMRStatus>("amr_status", 10);
@@ -332,6 +334,8 @@ void AMRStatusTransporter::send_velocity(twist_vel & velocity)
   twist_pub_->publish(twist);
 }
 
+// TODO:Agile Rang mini3 base does not support battery information,
+// so we just keep it here for future use.
 void AMRStatusTransporter::init_battery_status()
 {
   voltage_ = 0;

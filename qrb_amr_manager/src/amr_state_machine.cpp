@@ -24,6 +24,7 @@ AMRStateMachine::AMRStateMachine()
 AMRStateMachine::~AMRStateMachine()
 {
   running_ = false;
+  stop_rotation();
   queue_.notify();
   if (thread_handle_msg_->joinable()) {
     thread_handle_msg_->join();
@@ -753,27 +754,48 @@ bool AMRStateMachine::get_relocalization_state()
 
 void AMRStateMachine::start_rotation()
 {
-  twist_vel twist;
-  twist.x = 0;
-  twist.y = 0;
-  twist.z = ANGULAR_VELOCITY;
-  if (publish_twist_cb_ != nullptr) {
-    publish_twist_cb_(twist);
-  } else {
+  if (publish_twist_cb_ == nullptr) {
     printf("[%s]: publish_twist_cb_ is nullptr\n", logger_);
+    return;
   }
+  if (rotating_.exchange(true)) {
+    return;  // already rotating
+  }
+  if (rotation_thread_ && rotation_thread_->joinable()) {
+    rotation_thread_->join();
+  }
+
+  // Keep publishing at 20Hz until stop_rotation(), like rqt_robot_steering
+  rotation_thread_ = std::make_shared<std::thread>([this]() {
+    twist_vel twist;
+    twist.x = 0;
+    twist.y = 0;
+    twist.z = ANGULAR_VELOCITY;
+    while (rotating_.load()) {
+      publish_twist_cb_(twist);
+      std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+  });
 }
 
 void AMRStateMachine::stop_rotation()
 {
+  rotating_ = false;
+  if (rotation_thread_ && rotation_thread_->joinable()) {
+    rotation_thread_->join();
+  }
+
+  if (publish_twist_cb_ == nullptr) {
+    return;
+  }
   twist_vel twist;
   twist.x = 0;
   twist.y = 0;
   twist.z = 0;
-  if (publish_twist_cb_ != nullptr) {
+  // Send zero several times so the chassis reliably stops
+  for (int i = 0; i < 5; i++) {
     publish_twist_cb_(twist);
-  } else {
-    printf("[%s]: publish_twist_cb_ is nullptr\n", logger_);
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
   }
 }
 
